@@ -1,117 +1,162 @@
-import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, ChartNoAxesCombined, Code2, Expand,
+  Maximize2, Minimize2, Rotate3d, Route, ShoppingBag, X,
+} from "lucide-react";
+import ProjectLaptop from "./ProjectLaptop";
 
 const HIGHLIGHTS = [
   {
+    title: "ElectroStore",
+    label: "ElectroStore",
+    icon: ShoppingBag,
+    category: "E-commerce",
+    description: "An admin portal for managing inventory, orders and GST invoices. The analytics dashboard tracks monthly sales, order status and best-selling products.",
+    stack: ["Angular", "Spring Boot", "MySQL"],
+    repo: "electrostore-admin-portal",
+    accent: "#a28bff",
+    note: "ElectroStore admin portal · Sample orders",
+    views: [
+      { title: "Reports & Analytics", image: "/projects/electrostore.png", poster: "/projects/electrostore-3d.webp", alt: "ElectroStore sales charts, order status and product revenue" },
+      { title: "Admin dashboard", image: "/projects/dashboard.png", poster: "/projects/dashboard-3d.webp", alt: "ElectroStore admin dashboard with sales trends and fulfillment totals" },
+    ],
+  },
+  {
     title: "Bengaluru TransitConnect",
     label: "TransitConnect",
+    icon: Route,
     category: "Route planning",
-    description: "Compare BMTC bus and Namma Metro journeys by travel time, fare or number of transfers. The planner also accounts for walking between stops.",
+    description: "Compare bus and metro journeys across Bengaluru by time, fare or transfers. SQL views highlight popular routes and the connections between stops.",
     stack: ["React", "Spring Boot", "MySQL"],
     repo: "Bengaluru-TransitConnect",
-    image: "/projects/transit.jpg",
-    alt: "TransitConnect journey planner with a route mapped across Bengaluru",
+    accent: "#43cdff",
+    note: "TransitConnect · Sample journeys",
+    views: [
+      { title: "Journey planner", image: "/projects/transit.jpg", poster: "/projects/transit-3d.webp", alt: "A bus and metro journey mapped across Bengaluru" },
+      { title: "SQL Analytics", image: "/projects/analytics.png", poster: "/projects/analytics-3d.webp", alt: "TransitConnect corridor demand and public transport mode share" },
+    ],
   },
   {
     title: "Bengaluru traffic analysis",
     label: "Traffic analysis",
+    icon: ChartNoAxesCombined,
     category: "Data science",
-    description: "I analyzed 93,744 hourly traffic profiles to find when Bengaluru gets congested. Average congestion reached 20.4% at 7 PM, with a clear gap between weekdays and weekends.",
+    description: "I analyzed 93,744 hourly traffic profiles to find when Bengaluru gets congested. Average congestion reached 20.4% at 7 PM.",
     stack: ["Python", "Statistics", "Data visualization"],
     repo: "Analysis-of-Traffic-Congestion-in-Bengaluru",
-    image: "/projects/traffic.png",
-    alt: "Heatmap of Bengaluru congestion by weekday and hour, with the highest values in the evening",
-  },
-  {
-    title: "ElectroStore",
-    label: "ElectroStore",
-    category: "Retail software",
-    description: "An admin portal for an electronics store. Staff can check stock, manage orders, generate GST invoices and follow sales from one dashboard.",
-    stack: ["Angular", "Spring Boot", "MySQL"],
-    repo: "electrostore-admin-portal",
-    image: "/projects/electrostore.png",
-    alt: "ElectroStore product artwork with a laptop, headphones, phone and watch",
-    artwork: true,
+    accent: "#ff9472",
+    note: "Bengaluru traffic study · Python analysis",
+    views: [
+      { title: "Weekly heatmap", image: "/projects/traffic.png", poster: "/projects/traffic-3d.webp", alt: "Congestion by day and hour, peaking in the evenings" },
+      { title: "Hourly analysis", image: "/projects/hourly.png", poster: "/projects/hourly-3d.webp", alt: "Bengaluru congestion levels by hour" },
+    ],
   },
 ];
 
-function tilt(event) {
-  if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const stage = event.currentTarget;
-  const bounds = stage.getBoundingClientRect();
-  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-  stage.style.setProperty("--tilt-y", x * 24 + "deg");
-  stage.style.setProperty("--tilt-x", -y * 12 + "deg");
+function ScreenSwitcher({ item, view, onChange }) {
+  return (
+    <div className="pg-views" role="group" aria-label="Project screens">
+      {item.views.map((v, i) => (
+        <button key={v.image} type="button" aria-pressed={i === view} onClick={() => onChange(i)}>
+          {v.title}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-function resetTilt(event) {
-  event.currentTarget.style.removeProperty("--tilt-y");
-  event.currentTarget.style.removeProperty("--tilt-x");
+function Gallery({ item, view, onChange, onClose }) {
+  const dialog = useRef(null);
+  const [zoom, setZoom] = useState(false);
+  const current = item.views[view];
+  useEffect(() => {
+    const el = dialog.current;
+    el.showModal();
+    return () => el.close();
+  }, []);
+
+  function choose(index) {
+    setZoom(false);
+    onChange(index);
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className="pg-dialog"
+      aria-label={item.title + " gallery"}
+      onCancel={onClose}
+      onClick={(e) => { if (e.target === dialog.current) onClose(); }}
+      onKeyDown={(e) => {
+        if (!zoom && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+          e.preventDefault();
+          choose(1 - view);
+        }
+      }}
+    >
+      <div>
+        <div className="pg-bar">
+          <strong>{item.title}</strong>
+          <button type="button" aria-label={zoom ? "Fit to window" : "Zoom in"} onClick={() => setZoom(!zoom)}>
+            {zoom ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          </button>
+          <button type="button" aria-label="Close preview" onClick={onClose}><X size={21} /></button>
+        </div>
+        <div className="pg-photo" data-zoom={zoom} key={current.image}>
+          <img src={current.image} alt={current.alt} onClick={() => setZoom(!zoom)} />
+        </div>
+        <div className="pg-caption">
+          <ScreenSwitcher item={item} view={view} onChange={choose} />
+          <small>{item.note}</small>
+        </div>
+      </div>
+    </dialog>
+  );
 }
 
 export default function ProjectShowcase() {
   const [index, setIndex] = useState(0);
-  const dialog = useRef(null);
+  const [view, setView] = useState(0);
+  const [open, setOpen] = useState(false);
   const item = HIGHLIGHTS[index];
-  const change = (step) => setIndex((i) => (i + step + HIGHLIGHTS.length) % HIGHLIGHTS.length);
-  const preview = () => dialog.current.showModal();
-
+  const preview = () => setOpen(true);
+  const change = (n) => {
+    setIndex((n + HIGHLIGHTS.length) % HIGHLIGHTS.length);
+    setView(0);
+  };
   return (
-    <div className="pg-show" role="region" aria-label="Featured GitHub projects">
+    <div className="pg-show" role="region" aria-label="Featured GitHub projects" style={{ "--pg-hue": item.accent }}>
       <div className="pg-feature">
         <div className="pg-details">
-          <div aria-live="polite" aria-atomic="true">
-            <div className="pg-kicker">0{index + 1} / {item.category}</div>
+          <div aria-live="polite" aria-atomic="true" key={item.repo}>
+            <div className="pg-kicker"><span>0{index + 1}</span>{item.category}</div>
             <h3>{item.title}</h3>
             <p>{item.description}</p>
             <ul>{item.stack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
           </div>
           <div className="pg-actions">
+            <button type="button" onClick={preview}><Expand size={16} /> Preview</button>
             <a href={"https://github.com/abdulsalam025/" + item.repo} target="_blank" rel="noopener noreferrer">
-              View on GitHub <ArrowUpRight size={17} aria-hidden="true" />
+              <Code2 size={17} /> GitHub <ArrowUpRight size={15} />
             </a>
-            <button type="button" onClick={preview}><Maximize2 size={15} aria-hidden="true" /> Preview</button>
           </div>
         </div>
-        <button
-          className="pg-stage"
-          type="button"
-          aria-label={"Enlarge " + item.title + " preview"}
-          onPointerMove={tilt}
-          onPointerLeave={resetTilt}
-          onClick={preview}
-        >
-          <span className={item.artwork ? "pg-product" : "pg-laptop"}>
-            <img key={item.repo} src={item.image} alt={item.alt} loading="lazy" decoding="async" />
-            {!item.artwork && <span className="pg-keyboard" />}
-          </span>
-        </button>
+        <div className="pg-studio">
+          <ProjectLaptop screen={item.views[view]} accent={item.accent} preview={preview} />
+          <div className="pg-hint"><Rotate3d size={15} /> Drag to rotate</div>
+          <ScreenSwitcher item={item} view={view} onChange={setView} />
+        </div>
       </div>
-      <div className="pg-switch">
-        <button type="button" onClick={() => change(-1)} aria-label="Previous project"><ArrowLeft size={19} /></button>
-        {HIGHLIGHTS.map((entry, i) => (
-          <button type="button" key={entry.repo} aria-label={entry.title} aria-pressed={index === i} onClick={() => setIndex(i)}>
-            <span className="pg-index">0{i + 1}</span>
-            <span className="pg-name">{entry.label}</span>
+      <div className="pg-switch" role="group" aria-label="Select a project">
+        <button type="button" onClick={() => change(index - 1)} aria-label="Previous project"><ArrowLeft size={19} /></button>
+        {HIGHLIGHTS.map(({ repo, title, label, icon: Icon }, i) => (
+          <button type="button" key={repo} aria-label={title} aria-pressed={index === i} onClick={() => change(i)}>
+            <Icon size={18} />
+            <span>{label}</span>
           </button>
         ))}
-        <button type="button" onClick={() => change(1)} aria-label="Next project"><ArrowRight size={19} /></button>
+        <button type="button" onClick={() => change(index + 1)} aria-label="Next project"><ArrowRight size={19} /></button>
       </div>
-      <dialog
-        ref={dialog}
-        className="pg-dialog"
-        aria-label={item.title + " preview"}
-        onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}
-      >
-        <div>
-          <header>
-            <strong>{item.title}</strong>
-            <button type="button" aria-label="Close preview" onClick={() => dialog.current.close()}><X size={20} /></button>
-          </header>
-          <img src={item.image} alt={item.alt} loading="lazy" />
-        </div>
-      </dialog>
+      {open && <Gallery item={item} view={view} onChange={setView} onClose={() => setOpen(false)} />}
     </div>
   );
 }
