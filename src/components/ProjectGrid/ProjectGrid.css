@@ -237,6 +237,7 @@ body.light .pg-show { background: #f9fcff; }
   box-shadow: 0 -2px 18px currentColor;
 }
 .pg-switch button:not([aria-pressed]), .pg-bar button { border-radius: 50%; border: 1px solid var(--pg-line); }
+.pg-switch .pg-short { display: none; }
 .pg-dialog {
   background: var(--bg-color);
   color: var(--text-primary);
@@ -276,6 +277,9 @@ body:has(.pg-dialog[open]) { overflow: hidden; }
 .pg-case svg { color: var(--pg-ink); flex-shrink: 0; }
 .pg-case small { display: block; color: var(--text-secondary); margin-top: 6px; font-size: 12px; }
 .pg-status { display: inline-block; margin: 8px 0 10px; padding: 4px 10px; border-radius: 999px; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800; background: #1b2430; color: #9db0c4; }
+@container (min-width: 736px) and (max-width: 840px) {
+  .pg-actions a, .pg-actions button { padding: 0 12px; gap: 6px; }
+}
 @container (max-width: 735px) {
   .pg-show { display: flex; flex-direction: column; }
   .pg-feature { grid-template-columns: 100%; padding: 0 5cqw 5cqw; }
@@ -289,13 +293,18 @@ body:has(.pg-dialog[open]) { overflow: hidden; }
   .pg-cases { grid-template-columns: 1fr; }
   .pg-switch { order: -1; padding: 10px 0; border-top: 0; border-bottom: 1px solid var(--pg-line); }
   .pg-switch [aria-pressed="true"]::before { bottom: -10px; }
-  .pg-switch button span { display: none; }
+  .pg-switch button[aria-pressed] { flex: 1; flex-direction: column; gap: 5px; font-size: 11px; }
+  .pg-switch span:not(.pg-short) { display: none; }
+  .pg-switch .pg-short { display: inline; }
   .pg-hint { display: none; }
   .pg-views { gap: 14px; }
   .pg-views button { font-size: 12px; }
   .pg-studio .pg-views { margin: 0 0 6px; }
   .pg-caption { justify-content: center; padding: 6px 10px 12px; gap: 0; }
   .pg-photo { max-height: calc(93dvh - 166px); }
+}
+@container (max-width: 365px) {
+  .pg-switch button:not([aria-pressed]) { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pg-wave { animation: pg-ripple 8s ease-in-out infinite alternate; }
