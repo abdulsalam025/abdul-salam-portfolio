@@ -101,7 +101,7 @@ export const PROJECTS = [
     tags: ["Python", "Logic"],
     desc: "A reservation system focused on flight search, passenger information and booking workflows.",
     liveUrl: null,
-    sourceUrl: null,
+    sourceUrl: "https://github.com/abdulsalam025/flight-reservation-system",
     problem:
       "Booking a flight is a multi-step workflow: search, choose a flight, collect passenger details, then confirm. Doing that correctly requires structured state, not a single script that prints tickets.",
     goal:
